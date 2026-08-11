@@ -9,6 +9,29 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
+test("desktop drags the pane divider and restores the split after reload", async ({ page }, testInfo) => {
+  test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
+  const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
+  const editorPane = page.getByLabel("Markdown source");
+  await expect(separator).toBeVisible();
+  await expect(separator).toHaveAttribute("aria-valuenow", "50");
+
+  const dividerBox = await separator.boundingBox();
+  const layoutBox = await page.locator("main").boundingBox();
+  expect(dividerBox).not.toBeNull();
+  expect(layoutBox).not.toBeNull();
+  await page.mouse.move(dividerBox!.x + dividerBox!.width / 2, dividerBox!.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox!.x + layoutBox!.width * 0.65, dividerBox!.y + 80, { steps: 8 });
+  await page.mouse.up();
+
+  await expect(separator).toHaveAttribute("aria-valuenow", "65");
+  await expect.poll(async () => (await editorPane.boundingBox())!.width / layoutBox!.width).toBeCloseTo(0.65, 1);
+  await page.reload();
+  await expect(separator).toHaveAttribute("aria-valuenow", "65");
+  await expect.poll(async () => (await editorPane.boundingBox())!.width / (await page.locator("main").boundingBox())!.width).toBeCloseTo(0.65, 1);
+});
+
 test("desktop supports live editing, persistence, and accessible UI", async ({ page }, testInfo) => {
   test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
   const editor = page.getByLabel("Markdown editor");

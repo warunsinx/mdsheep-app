@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { DEFAULT_DOC } from "@/lib/constants";
 import { loadDocument } from "@/lib/storage";
 import { useAutosave } from "@/hooks/useAutosave";
+import { usePaneSplit } from "@/hooks/usePaneSplit";
 import { EditorPane } from "./EditorPane";
 import { PreviewPane } from "./PreviewPane";
 import { Toolbar } from "./Toolbar";
+import { PaneResizer } from "./PaneResizer";
 
 export function EditorLayout() {
   const [markdown, setMarkdown] = useState(DEFAULT_DOC);
@@ -16,6 +18,7 @@ export function EditorLayout() {
   const previewRadioId = `${paneModeId}-preview`;
   const paneModeName = `${paneModeId}-pane-mode`;
   const editRadioRef = useRef<HTMLInputElement>(null);
+  const { ratio, setRatio } = usePaneSplit();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -36,9 +39,12 @@ export function EditorLayout() {
       <input ref={editRadioRef} id={editRadioId} className="pane-mode-edit sr-only" type="radio" name={paneModeName} aria-label="Edit" defaultChecked />
       <input id={previewRadioId} className="pane-mode-preview sr-only" type="radio" name={paneModeName} aria-label="Preview" />
       <Toolbar markdown={markdown} saveStatus={saveStatus} editRadioId={editRadioId} previewRadioId={previewRadioId} onOpen={handleOpen} />
-      <main className="flex min-h-0 flex-1">
+      <main
+        className="pane-layout min-h-0 flex-1"
+        style={{ "--editor-share": `${ratio}%` } as CSSProperties}
+      >
         <EditorPane value={markdown} onChange={setMarkdown} />
-        <div className="hidden border-l border-neutral-200 md:block dark:border-neutral-800" aria-hidden="true" />
+        <PaneResizer ratio={ratio} onChange={setRatio} />
         <PreviewPane markdown={markdown} />
       </main>
     </div>

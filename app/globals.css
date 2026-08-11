@@ -56,6 +56,55 @@ button { cursor: pointer; }
 .dark .mermaid-output svg { filter: invert(.88) hue-rotate(180deg); }
 .prose input[type="checkbox"] { margin-right: .45rem; accent-color: #2563eb; }
 
+.pane-layout { display: flex; }
+.pane-resizer { display: none; }
+
+@media (min-width: 768px) {
+  .pane-layout {
+    display: grid;
+    grid-template-columns:
+      minmax(0, calc(var(--editor-share) - 4.5px))
+      9px
+      minmax(0, calc(100% - var(--editor-share) - 4.5px));
+  }
+  .pane-resizer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    cursor: col-resize;
+    touch-action: none;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, #a3a3a3 14%, transparent);
+    outline: none;
+  }
+  .pane-resizer::before {
+    position: absolute;
+    inset-block: 0;
+    left: 4px;
+    width: 1px;
+    content: "";
+    background: #d4d4d4;
+  }
+  .pane-resizer span {
+    z-index: 1;
+    width: 3px;
+    height: 36px;
+    border-radius: 999px;
+    background: #a3a3a3;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+  .pane-resizer:hover span,
+  .pane-resizer:focus-visible span { background: #2563eb; transform: scaleY(1.15); }
+  .pane-resizer:focus-visible { box-shadow: inset 0 0 0 2px #2563eb; }
+  .dark .pane-resizer { background: color-mix(in srgb, #737373 18%, transparent); }
+  .dark .pane-resizer::before { background: #404040; }
+  .dark .pane-resizer span { background: #737373; }
+  .dark .pane-resizer:hover span,
+  .dark .pane-resizer:focus-visible span { background: #60a5fa; }
+}
+
 ::selection { background: #bfdbfe; color: #172554; }
 .dark ::selection { background: #1e40af; color: #eff6ff; }
 
