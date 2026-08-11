@@ -1,11 +1,23 @@
 import { memo } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import { markdownSanitizeSchema } from "@/lib/markdown";
 import { MermaidBlock } from "./MermaidBlock";
 
 interface PreviewPaneProps { markdown: string; fontSize?: number; collapsed?: boolean; onReopen?: () => void }
+
+const markdownComponents: Components = {
+  code({ className, children, ...props }) {
+    const match = /language-([\w-]+)/.exec(className || "");
+    const code = String(children).replace(/\n$/, "");
+    if (match?.[1] === "mermaid") return <MermaidBlock code={code} />;
+    return <code className={className} {...props}>{children}</code>;
+  },
+  a({ children, ...props }) {
+    return <a {...props} rel="noreferrer noopener">{children}</a>;
+  },
+};
 
 export const PreviewPane = memo(function PreviewPane({ markdown, fontSize = 16, collapsed = false, onReopen }: PreviewPaneProps) {
   return (
@@ -17,17 +29,7 @@ export const PreviewPane = memo(function PreviewPane({ markdown, fontSize = 16, 
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               rehypePlugins={[[rehypeSanitize, markdownSanitizeSchema]]}
-              components={{
-                code({ className, children, ...props }) {
-                  const match = /language-([\w-]+)/.exec(className || "");
-                  const code = String(children).replace(/\n$/, "");
-                  if (match?.[1] === "mermaid") return <MermaidBlock code={code} />;
-                  return <code className={className} {...props}>{children}</code>;
-                },
-                a({ children, ...props }) {
-                  return <a {...props} rel="noreferrer noopener">{children}</a>;
-                },
-              }}
+              components={markdownComponents}
             >{markdown}</ReactMarkdown>
           </article>
         </div>

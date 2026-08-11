@@ -226,6 +226,27 @@ test("desktop supports live editing, persistence, and accessible UI", async ({ p
   expect(results.violations.filter((v) => ["critical", "serious"].includes(v.impact || ""))).toEqual([]);
 });
 
+test("unrelated editing keeps an unchanged Mermaid diagram mounted", async ({ page }, testInfo) => {
+  test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
+  const editor = page.getByLabel("Markdown editor");
+  const source = "# Draft\n\nParagraph\n\n```mermaid\nflowchart LR\n  A[Write] --> B[Preview]\n```";
+  await editor.fill(source);
+  const diagram = page.getByLabel("Mermaid diagram");
+  await expect(diagram.locator("svg text").filter({ hasText: "Write" })).toBeVisible({ timeout: 10_000 });
+  const originalDiagram = await diagram.elementHandle();
+  expect(originalDiagram).not.toBeNull();
+
+  await editor.evaluate((element: HTMLTextAreaElement) => {
+    const position = element.value.indexOf("Paragraph") + "Paragraph".length;
+    element.focus();
+    element.setSelectionRange(position, position);
+  });
+  await page.keyboard.type(" updated", { delay: 35 });
+
+  expect(await page.evaluate((node) => document.querySelector("[aria-label='Mermaid diagram']") === node, originalDiagram)).toBe(true);
+  await expect(page.getByLabel("Rendering Mermaid diagram")).toHaveCount(0);
+});
+
 test("mobile defaults to edit and preserves content across view switches", async ({ page }, testInfo) => {
   test.skip(!isMobileProject(testInfo.project.name), "mobile behavior");
   const editor = page.getByLabel("Markdown editor");

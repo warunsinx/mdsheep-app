@@ -2,7 +2,7 @@
 
 import DOMPurify from "dompurify";
 import { AlertCircle } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { memo, useEffect, useId, useState } from "react";
 
 type RenderState = { status: "loading" } | { status: "ready"; svg: string } | { status: "error"; message: string };
 
@@ -12,7 +12,7 @@ function readableError(error: unknown) {
   return (firstUsefulLine || "Check the diagram syntax and try again.").replace(/^Error:\s*/i, "").slice(0, 180);
 }
 
-export function MermaidBlock({ code }: { code: string }) {
+export const MermaidBlock = memo(function MermaidBlock({ code }: { code: string }) {
   const reactId = useId().replace(/:/g, "");
   const [state, setState] = useState<RenderState>({ status: "loading" });
 
@@ -56,4 +56,4 @@ export function MermaidBlock({ code }: { code: string }) {
     );
   }
   return <div className="mermaid-output my-6 overflow-x-auto rounded-md border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900" aria-label="Mermaid diagram" dangerouslySetInnerHTML={{ __html: state.svg }} />;
-}
+});
