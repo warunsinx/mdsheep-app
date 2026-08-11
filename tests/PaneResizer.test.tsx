@@ -52,4 +52,24 @@ describe("PaneResizer", () => {
     fireEvent(window, new PointerEvent(releaseEvent, { clientX: 630, pointerId: 1 }));
     expect(onCommit).toHaveBeenCalledWith(75);
   });
+
+  it("magnetizes the live pointer value before release and marks the layout as dragging", () => {
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+    render(<main><PaneResizer ratio={50} onChange={onChange} onCommit={onCommit} /></main>);
+    const separator = screen.getByRole("separator");
+    const layout = separator.parentElement!;
+    Object.defineProperty(layout, "getBoundingClientRect", {
+      value: () => ({ left: 0, width: 1000, top: 0, right: 1000, bottom: 500, height: 500, x: 0, y: 0, toJSON() {} }),
+    });
+    Object.defineProperty(separator, "setPointerCapture", { value: vi.fn() });
+
+    fireEvent.pointerDown(separator, { pointerId: 1 });
+    expect(layout).toHaveClass("pane-is-dragging");
+    fireEvent.pointerMove(window, { clientX: 270, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(25);
+    fireEvent.pointerUp(window, { pointerId: 1 });
+    expect(layout).not.toHaveClass("pane-is-dragging");
+    expect(onCommit).toHaveBeenLastCalledWith(25);
+  });
 });

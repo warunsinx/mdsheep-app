@@ -25,8 +25,8 @@ export function EditorPane({ value, onChange, settings, collapsed = false, onReo
       className="editor-pane flex min-h-0 flex-1 flex-col bg-neutral-50/50 dark:bg-neutral-950"
     >
       <div className="pane-heading">
-        <span>Markdown</span>
-        {settings.showStats && <span id="document-count" className="font-normal text-neutral-600 dark:text-neutral-400">
+        <span className="pane-heading-title">Markdown</span>
+        {settings.showStats && <span id="document-count" className="pane-heading-meta font-normal text-neutral-600 dark:text-neutral-400">
           {words} {words === 1 ? "word" : "words"} · {lines} {lines === 1 ? "line" : "lines"}
         </span>}
       </div>

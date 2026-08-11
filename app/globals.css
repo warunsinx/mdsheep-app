@@ -50,8 +50,12 @@ button { cursor: pointer; }
   outline-offset: 2px;
 }
 
-.preview-scroll { overscroll-behavior: contain; }
-.editor-scroll { overscroll-behavior: contain; tab-size: 2; }
+.editor-scroll, .preview-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.editor-scroll { tab-size: 2; }
 .mermaid-output svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 .dark .mermaid-output svg { filter: invert(.88) hue-rotate(180deg); }
 .prose input[type="checkbox"] { margin-right: .45rem; accent-color: #2563eb; }
@@ -108,8 +112,26 @@ button { cursor: pointer; }
 .dark .settings-button:hover { background: #262626; }
 .dark .settings-button-primary { border-color: #3b82f6; background: #2563eb; }
 
-.pane-layout { display: flex; }
+.pane-layout { display: flex; overflow: hidden; transition: grid-template-columns 180ms ease; }
+.pane-layout.pane-is-dragging { transition: none; }
+.editor-pane, .preview-pane {
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
 .pane-resizer { display: none; }
+
+@container (max-width: 340px) {
+  .pane-heading { justify-content: center; padding-inline: .75rem; }
+  .pane-heading-title { text-align: center; }
+  .pane-heading-meta { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane-layout { transition: none; }
+}
 
 @media (min-width: 768px) {
   .pane-layout {

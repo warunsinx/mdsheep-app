@@ -16,7 +16,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Drafts, theme preferences, and settings are stored only in your browser's local storage. The Settings cog controls editor and preview font sizes, line spacing, word wrap, spellcheck, and word/line statistics; Reset defaults restores the original writing experience.
 
-On desktop, drag the divider freely and release it to snap the panes to 0/25/50/75/100%. The endpoint layouts collapse Markdown or Preview into a slim vertical rail; click the rail to reopen that pane. The divider also supports Arrow keys, Home/End, and double-click, and the snapped layout is restored on reload. Mobile keeps its native Edit/Preview one-pane switcher.
+On desktop, drag the divider with live magnetic guidance around the 0/25/50/75/100% snap points; release it to settle on the nearest point. The endpoint layouts collapse Markdown or Preview into a slim vertical rail while keeping the active pane independently scrollable; click the rail to reopen that pane. The divider also supports Arrow keys, Home/End, and double-click, and the snapped layout is restored on reload. Mobile keeps its native Edit/Preview one-pane switcher.
 
 ## Commands
 

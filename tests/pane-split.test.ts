@@ -6,6 +6,7 @@ import {
   SNAP_POINTS,
   clampPaneRatio,
   loadPaneRatio,
+  magnetizePaneRatio,
   savePaneRatio,
   snapPaneRatio,
 } from "@/lib/pane-split";
@@ -23,6 +24,16 @@ describe("pane split utilities", () => {
     expect(snapPaneRatio(13)).toBe(25);
     expect(snapPaneRatio(63)).toBe(75);
     expect(snapPaneRatio(99)).toBe(100);
+  });
+
+  it("magnetizes near snap points while preserving values outside the threshold", () => {
+    expect(magnetizePaneRatio(27)).toBe(25);
+    expect(magnetizePaneRatio(30)).toBe(25);
+    expect(magnetizePaneRatio(31)).toBe(31);
+    expect(magnetizePaneRatio(72, 2)).toBe(72);
+    expect(magnetizePaneRatio(73, 2)).toBe(75);
+    expect(magnetizePaneRatio(-4)).toBe(0);
+    expect(magnetizePaneRatio(104)).toBe(100);
   });
 
   it("persists and restores the ratio under a versioned key", () => {

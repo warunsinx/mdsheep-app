@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent, PointerEvent } from "react";
-import { DEFAULT_PANE_RATIO, MAX_PANE_RATIO, MIN_PANE_RATIO, SNAP_POINTS, clampPaneRatio, snapPaneRatio } from "@/lib/pane-split";
+import { DEFAULT_PANE_RATIO, MAX_PANE_RATIO, MIN_PANE_RATIO, SNAP_POINTS, clampPaneRatio, magnetizePaneRatio, snapPaneRatio } from "@/lib/pane-split";
 
 interface PaneResizerProps {
   ratio: number;
@@ -29,17 +29,19 @@ export function PaneResizer({ ratio, onChange, onCommit }: PaneResizerProps) {
     const layout = event.currentTarget.parentElement;
     if (!layout) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    layout.classList.add("pane-is-dragging");
 
     let latestRatio = ratio;
     const handlePointerMove = (moveEvent: globalThis.PointerEvent) => {
       const bounds = layout.getBoundingClientRect();
-      latestRatio = clampPaneRatio(((moveEvent.clientX - bounds.left) / bounds.width) * 100);
+      latestRatio = magnetizePaneRatio(((moveEvent.clientX - bounds.left) / bounds.width) * 100);
       onChange(latestRatio);
     };
     const finishDragging = () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", finishDragging);
       window.removeEventListener("pointercancel", finishDragging);
+      layout.classList.remove("pane-is-dragging");
       const snappedRatio = snapPaneRatio(latestRatio);
       onChange(snappedRatio);
       onCommit?.(snappedRatio);

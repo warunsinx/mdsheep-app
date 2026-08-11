@@ -16,6 +16,12 @@ export function snapPaneRatio(ratio: number) {
   );
 }
 
+export function magnetizePaneRatio(raw: number, threshold = 5) {
+  const clamped = clampPaneRatio(raw);
+  const nearest = snapPaneRatio(clamped);
+  return Math.abs(nearest - clamped) <= threshold ? nearest : clamped;
+}
+
 export function loadPaneRatio() {
   const stored = window.localStorage.getItem(PANE_RATIO_STORAGE_KEY);
   if (stored !== null && stored.trim() !== "") {

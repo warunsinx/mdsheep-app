@@ -34,6 +34,9 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   await expect(separator).toHaveAttribute("aria-valuenow", "75");
   await page.reload();
   await expect(separator).toHaveAttribute("aria-valuenow", "75");
+  await page.locator("main.pane-layout").evaluate((layout) =>
+    Promise.all(layout.getAnimations().map((animation) => animation.finished)),
+  );
 
   const refreshedLayout = (await page.locator("main").boundingBox())!;
   const refreshedDivider = (await separator.boundingBox())!;
@@ -47,6 +50,9 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   await expect(previewRail).toHaveCSS("writing-mode", "vertical-rl");
   await previewRail.click();
   await expect(separator).toHaveAttribute("aria-valuenow", "75");
+  await page.locator("main.pane-layout").evaluate((layout) =>
+    Promise.all(layout.getAnimations().map((animation) => animation.finished)),
+  );
 
   const reopenedDivider = (await separator.boundingBox())!;
   await page.mouse.move(reopenedDivider.x + reopenedDivider.width / 2, reopenedDivider.y + 80);
@@ -63,6 +69,72 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
 
   await page.reload();
   await expect(separator).toHaveAttribute("aria-valuenow", "25");
+});
+
+test("desktop magnetizes live and endpoint content scrolls with explicit geometry", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1200, height: 720 });
+  const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
+  await expect(separator).toBeVisible();
+  const layout = page.locator("main.pane-layout");
+  const layoutBox = (await layout.boundingBox())!;
+  const dividerBox = (await separator.boundingBox())!;
+
+  await page.mouse.move(dividerBox.x + dividerBox.width / 2, dividerBox.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.27, dividerBox.y + 80);
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
+  await expect(layout).toHaveClass(/pane-is-dragging/);
+  await page.mouse.up();
+  await expect(layout).not.toHaveClass(/pane-is-dragging/);
+
+  const longMarkdown = Array.from({ length: 160 }, (_, index) => `## Section ${index}\n\nScrollable paragraph ${index}.`).join("\n\n");
+  const editor = page.getByLabel("Markdown editor");
+  await editor.fill(longMarkdown);
+  const scrollDown = async (locator: typeof editor) => {
+    if (testInfo.project.name === "mobile-webkit") {
+      await locator.evaluate((node) => node.scrollBy(0, 900));
+    } else {
+      await locator.hover();
+      await page.mouse.wheel(0, 900);
+    }
+  };
+
+  await separator.press("Home");
+  const previewScroller = page.locator(".preview-scroll");
+  await expect(previewScroller).toBeVisible();
+  await scrollDown(previewScroller);
+  await expect.poll(() => previewScroller.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+
+  await separator.press("End");
+  await expect(editor).toBeVisible();
+  await scrollDown(editor);
+  await expect.poll(() => editor.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+
+  const geometry = await page.evaluate(() => {
+    const layoutNode = document.querySelector<HTMLElement>(".pane-layout")!;
+    const editorPane = document.querySelector<HTMLElement>(".editor-pane")!;
+    const editorNode = document.querySelector<HTMLElement>(".editor-scroll")!;
+    return {
+      layoutOverflow: getComputedStyle(layoutNode).overflow,
+      paneMinWidth: getComputedStyle(editorPane).minWidth,
+      paneMinHeight: getComputedStyle(editorPane).minHeight,
+      paneHeight: editorPane.getBoundingClientRect().height,
+      layoutHeight: layoutNode.getBoundingClientRect().height,
+      paneOverflow: getComputedStyle(editorPane).overflow,
+      editorOverflowY: getComputedStyle(editorNode).overflowY,
+      editorOverscroll: getComputedStyle(editorNode).getPropertyValue("overscroll-behavior-y")
+        || getComputedStyle(editorNode).getPropertyValue("overscroll-behavior"),
+    };
+  });
+  expect(geometry.layoutOverflow).toBe("hidden");
+  expect(geometry.paneMinWidth).toBe("0px");
+  expect(geometry.paneMinHeight).toBe("0px");
+  expect(geometry.paneHeight).toBeCloseTo(geometry.layoutHeight, 0);
+  expect(geometry.paneOverflow).toBe("hidden");
+  expect(geometry.editorOverflowY).toBe("auto");
+  if (testInfo.project.name !== "mobile-webkit") {
+    expect(geometry.editorOverscroll).toBe("contain");
+  }
 });
 
 test("desktop supports live editing, persistence, and accessible UI", async ({ page }, testInfo) => {
