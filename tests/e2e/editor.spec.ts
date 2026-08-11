@@ -47,7 +47,7 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   await expect(separator).toHaveAttribute("aria-valuenow", "100");
   const previewRail = page.getByRole("button", { name: "Reopen Preview pane" });
   await expect(previewRail).toBeVisible();
-  await expect(previewRail).toHaveCSS("writing-mode", "vertical-rl");
+  await expect(previewRail.locator(".pane-rail-label")).toHaveCSS("writing-mode", "vertical-rl");
   await previewRail.click();
   await expect(separator).toHaveAttribute("aria-valuenow", "75");
   await page.locator("main.pane-layout").evaluate((layout) =>
@@ -62,7 +62,13 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   await expect(separator).toHaveAttribute("aria-valuenow", "0");
   const markdownRail = page.getByRole("button", { name: "Reopen Markdown editor" });
   await expect(markdownRail).toBeVisible();
-  await expect(markdownRail).toHaveCSS("writing-mode", "vertical-rl");
+  const markdownRailLabel = markdownRail.locator(".pane-rail-label");
+  await expect(markdownRailLabel).toHaveCSS("writing-mode", "vertical-rl");
+  const paneBox = (await page.locator(".editor-pane").boundingBox())!;
+  const railBox = (await markdownRail.boundingBox())!;
+  const labelBox = (await markdownRailLabel.boundingBox())!;
+  expect(railBox.y + railBox.height / 2).toBeCloseTo(paneBox.y + paneBox.height / 2, 0);
+  expect(labelBox.y + labelBox.height / 2).toBeCloseTo(railBox.y + railBox.height / 2, 0);
   await expect(page.locator("#markdown-editor")).toHaveCount(1);
   await expect(page.locator("#markdown-editor")).toBeHidden();
   await markdownRail.click();

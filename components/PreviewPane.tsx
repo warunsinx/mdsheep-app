@@ -32,7 +32,9 @@ export const PreviewPane = memo(function PreviewPane({ markdown, fontSize = 16, 
           </article>
         </div>
       </div>
-      <button type="button" className="pane-rail pane-rail-right" aria-label={collapsed ? "Reopen Preview pane" : undefined} onClick={onReopen} />
+      <button type="button" className="pane-rail pane-rail-right" aria-label={collapsed ? "Reopen Preview pane" : undefined} onClick={onReopen}>
+        <span className="pane-rail-label" aria-hidden="true">Preview</span>
+      </button>
     </section>
   );
 });

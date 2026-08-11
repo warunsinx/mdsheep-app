@@ -94,7 +94,7 @@ describe("EditorLayout mobile pane controls", () => {
   it("provides structural heading hooks and explicit pane overflow CSS", () => {
     renderEditor();
 
-    expect(screen.getByText("Markdown")).toHaveClass("pane-heading-title");
+    expect(document.querySelector(".editor-pane .pane-heading-title")).toHaveTextContent("Markdown");
     expect(document.querySelector("#document-count")).toHaveClass("pane-heading-meta");
     expect(document.querySelector(".preview-pane .pane-heading-title")).toHaveTextContent("Preview");
     expect(screen.getByText("Live")).toHaveClass("pane-heading-meta");
