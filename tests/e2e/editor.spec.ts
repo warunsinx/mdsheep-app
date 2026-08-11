@@ -28,6 +28,10 @@ test("mobile defaults to edit and preserves content across view switches", async
   test.skip(testInfo.project.name !== "mobile", "mobile behavior");
   const editor = page.getByLabel("Markdown editor");
   await expect(editor).toBeVisible();
+  const fontSize = await editor.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize),
+  );
+  expect(fontSize).toBeGreaterThanOrEqual(16);
   await editor.fill("## Mobile thought");
   await page.getByRole("tab", { name: "Preview" }).click();
   await expect(editor).toBeHidden();

@@ -28,7 +28,7 @@ export function EditorPane({ value, onChange, hidden }: EditorPaneProps) {
         onChange={(event) => onChange(event.target.value)}
         aria-describedby="document-count"
         spellCheck="true"
-        className="editor-scroll min-h-0 flex-1 resize-none bg-transparent px-5 py-6 font-mono text-[14px] leading-6 text-neutral-800 caret-blue-600 outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 md:px-8 dark:text-neutral-200"
+        className="editor-scroll min-h-0 flex-1 resize-none bg-transparent px-5 py-6 font-mono text-[16px] leading-6 text-neutral-800 caret-blue-600 outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 md:px-8 md:text-[14px] dark:text-neutral-200"
       />
     </section>
   );
