@@ -1,0 +1,35 @@
+# Markflow
+
+A polished, private Markdown and Mermaid editor built with Next.js App Router, TypeScript, and Tailwind CSS. It provides a live GFM preview, sanitized Mermaid SVG rendering, local autosave, persistent light/dark/system themes, and exact Markdown export.
+
+## Requirements
+
+- Node.js 20.9 or later
+- npm
+
+## Setup
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Drafts and theme preferences are stored only in your browser's local storage.
+
+## Commands
+
+```bash
+npm run dev        # Start the development server
+npm run lint       # Run ESLint
+npm run typecheck  # Check TypeScript
+npm test           # Run unit and component tests
+npm run test:e2e   # Run Playwright browser tests
+npm run build      # Create a production build
+npm start          # Serve the production build
+```
+
+Playwright browsers may need to be installed once with `npx playwright install chromium` before running the end-to-end suite.
+
+## Safety and privacy
+
+Raw HTML in Markdown is never passed through to the page. Markdown uses a restrictive sanitization schema, while Mermaid runs in strict security mode and its generated SVG is sanitized again before display. No document content is sent to a server.

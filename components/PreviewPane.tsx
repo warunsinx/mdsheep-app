@@ -1,0 +1,34 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeSanitize from "rehype-sanitize";
+import { markdownSanitizeSchema } from "@/lib/markdown";
+import { MermaidBlock } from "./MermaidBlock";
+
+interface PreviewPaneProps { markdown: string; hidden?: boolean }
+
+export function PreviewPane({ markdown, hidden }: PreviewPaneProps) {
+  return (
+    <section id="preview-panel" role="tabpanel" aria-label="Rendered preview" className={`${hidden ? "max-md:hidden" : ""} flex min-h-0 flex-1 flex-col bg-white dark:bg-neutral-950`}>
+      <div className="pane-heading"><span>Preview</span><span className="font-normal text-neutral-600 dark:text-neutral-400">Live</span></div>
+      <div className="preview-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-10 md:py-8">
+        <article className="prose prose-neutral mx-auto max-w-3xl dark:prose-invert prose-headings:scroll-mt-4 prose-a:text-blue-600 prose-a:underline-offset-4 dark:prose-a:text-blue-400 prose-pre:border prose-pre:border-neutral-200 prose-pre:bg-neutral-950 prose-pre:text-neutral-100 dark:prose-pre:border-neutral-800">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[[rehypeSanitize, markdownSanitizeSchema]]}
+            components={{
+              code({ className, children, ...props }) {
+                const match = /language-([\w-]+)/.exec(className || "");
+                const code = String(children).replace(/\n$/, "");
+                if (match?.[1] === "mermaid") return <MermaidBlock code={code} />;
+                return <code className={className} {...props}>{children}</code>;
+              },
+              a({ children, ...props }) {
+                return <a {...props} rel="noreferrer noopener">{children}</a>;
+              },
+            }}
+          >{markdown}</ReactMarkdown>
+        </article>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+
+# Next.js
+/.next
+/out
+
+# test output
+/coverage
+/playwright-report
+/test-results
+
+# local runtime files
+/.next-dev.log
+/.next-dev.err.log
+
+# environment and OS files
+.env*.local
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
