@@ -33,7 +33,7 @@ export const EditorPane = memo(function EditorPane({ value, onChange, settings, 
           spellCheck={settings.spellcheck}
           wrap={settings.wordWrap ? "soft" : "off"}
           style={{ fontSize: `${settings.editorFontSize}px`, lineHeight: LINE_HEIGHT_VALUES[settings.lineHeight], overflowX: settings.wordWrap ? "hidden" : "auto" }}
-          className="editor-scroll min-h-0 flex-1 resize-none bg-transparent px-5 py-6 font-mono text-neutral-800 caret-blue-600 outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 md:px-8 dark:text-neutral-200"
+          className="editor-scroll min-h-0 flex-1 resize-none bg-transparent px-5 py-6 font-mono text-neutral-800 caret-orange-600 outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-600 md:px-8 dark:text-neutral-200"
         />
       </div>
       <button type="button" className="pane-rail pane-rail-left" aria-label={collapsed ? "Reopen Markdown editor" : undefined} onClick={onReopen}>
