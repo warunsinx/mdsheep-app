@@ -10,6 +10,7 @@ import { PreviewPane } from "./PreviewPane";
 import { Toolbar } from "./Toolbar";
 import { PaneResizer } from "./PaneResizer";
 import { useSettings } from "@/hooks/useSettings";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export function EditorLayout() {
   const [markdown, setMarkdown] = useState(DEFAULT_DOC);
@@ -19,7 +20,8 @@ export function EditorLayout() {
   const previewRadioId = `${paneModeId}-preview`;
   const paneModeName = `${paneModeId}-pane-mode`;
   const editRadioRef = useRef<HTMLInputElement>(null);
-  const { ratio, setRatio } = usePaneSplit();
+  const { ratio, setRatio, commitRatio } = usePaneSplit();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
   const { settings, updateSettings, reset } = useSettings();
 
   useEffect(() => {
@@ -42,12 +44,12 @@ export function EditorLayout() {
       <input id={previewRadioId} className="pane-mode-preview sr-only" type="radio" name={paneModeName} aria-label="Preview" />
       <Toolbar markdown={markdown} saveStatus={saveStatus} editRadioId={editRadioId} previewRadioId={previewRadioId} onOpen={handleOpen} settings={settings} onSettingsChange={updateSettings} onSettingsReset={reset} />
       <main
-        className="pane-layout min-h-0 flex-1"
+        className={`pane-layout min-h-0 flex-1${isDesktop && ratio === 0 ? " pane-layout-editor-collapsed" : ""}${isDesktop && ratio === 100 ? " pane-layout-preview-collapsed" : ""}`}
         style={{ "--editor-share": `${ratio}%` } as CSSProperties}
       >
-        <EditorPane value={markdown} onChange={setMarkdown} settings={settings} />
-        <PaneResizer ratio={ratio} onChange={setRatio} />
-        <PreviewPane markdown={markdown} fontSize={settings.previewFontSize} />
+        <EditorPane value={markdown} onChange={setMarkdown} settings={settings} collapsed={isDesktop && ratio === 0} onReopen={() => commitRatio(25)} />
+        <PaneResizer ratio={ratio} onChange={setRatio} onCommit={commitRatio} />
+        <PreviewPane markdown={markdown} fontSize={settings.previewFontSize} collapsed={isDesktop && ratio === 100} onReopen={() => commitRatio(75)} />
       </main>
     </div>
   );

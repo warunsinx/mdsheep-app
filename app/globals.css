@@ -119,6 +119,29 @@ button { cursor: pointer; }
       9px
       minmax(0, calc(100% - var(--editor-share) - 4.5px));
   }
+  .pane-layout-editor-collapsed { grid-template-columns: 40px 9px minmax(0, 1fr); }
+  .pane-layout-preview-collapsed { grid-template-columns: minmax(0, 1fr) 9px 40px; }
+  .pane-rail-pane { min-width: 0; }
+  .pane-rail {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: #fafafa;
+    color: #525252;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .pane-rail-left { writing-mode: vertical-rl; transform: rotate(180deg); border-right: 1px solid #e5e5e5; }
+  .pane-rail-right { writing-mode: vertical-rl; border-left: 1px solid #e5e5e5; }
+  .pane-rail:hover { background: #f5f5f5; color: #2563eb; }
+  .pane-rail:focus-visible { outline: 2px solid #2563eb; outline-offset: -3px; }
+  .dark .pane-rail { border-color: #262626; background: #0a0a0a; color: #a3a3a3; }
+  .dark .pane-rail:hover { background: #171717; color: #60a5fa; }
   .pane-resizer {
     position: relative;
     z-index: 1;

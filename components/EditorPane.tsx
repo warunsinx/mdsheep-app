@@ -4,11 +4,19 @@ interface EditorPaneProps {
   value: string;
   onChange: (value: string) => void;
   settings: EditorSettings;
+  collapsed?: boolean;
+  onReopen?: () => void;
 }
 
-export function EditorPane({ value, onChange, settings }: EditorPaneProps) {
+export function EditorPane({ value, onChange, settings, collapsed = false, onReopen }: EditorPaneProps) {
   const words = value.trim() ? value.trim().split(/\s+/).length : 0;
   const lines = value.split("\n").length;
+
+  if (collapsed) return (
+    <section id="edit-panel" aria-label="Markdown source" className="editor-pane pane-rail-pane">
+      <button type="button" className="pane-rail pane-rail-left" aria-label="Reopen Markdown editor" onClick={onReopen}>Markdown</button>
+    </section>
+  );
 
   return (
     <section

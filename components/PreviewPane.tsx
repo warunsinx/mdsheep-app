@@ -4,9 +4,15 @@ import rehypeSanitize from "rehype-sanitize";
 import { markdownSanitizeSchema } from "@/lib/markdown";
 import { MermaidBlock } from "./MermaidBlock";
 
-interface PreviewPaneProps { markdown: string; fontSize?: number }
+interface PreviewPaneProps { markdown: string; fontSize?: number; collapsed?: boolean; onReopen?: () => void }
 
-export function PreviewPane({ markdown, fontSize = 16 }: PreviewPaneProps) {
+export function PreviewPane({ markdown, fontSize = 16, collapsed = false, onReopen }: PreviewPaneProps) {
+  if (collapsed) return (
+    <section id="preview-panel" aria-label="Rendered preview" className="preview-pane pane-rail-pane">
+      <button type="button" className="pane-rail pane-rail-right" aria-label="Reopen Preview pane" onClick={onReopen}>Preview</button>
+    </section>
+  );
+
   return (
     <section id="preview-panel" aria-label="Rendered preview" className="preview-pane flex min-h-0 flex-1 flex-col bg-white dark:bg-neutral-950">
       <div className="pane-heading"><span>Preview</span><span className="font-normal text-neutral-600 dark:text-neutral-400">Live</span></div>

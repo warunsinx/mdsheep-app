@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_PANE_RATIO, clampPaneRatio, loadPaneRatio, savePaneRatio } from "@/lib/pane-split";
+import { DEFAULT_PANE_RATIO, clampPaneRatio, loadPaneRatio, savePaneRatio, snapPaneRatio } from "@/lib/pane-split";
 
 export function usePaneSplit() {
   const [ratio, setRatioState] = useState(DEFAULT_PANE_RATIO);
@@ -14,8 +14,13 @@ export function usePaneSplit() {
   const setRatio = useCallback((nextRatio: number) => {
     const clampedRatio = clampPaneRatio(nextRatio);
     setRatioState(clampedRatio);
-    savePaneRatio(clampedRatio);
   }, []);
 
-  return { ratio, setRatio };
+  const commitRatio = useCallback((nextRatio: number) => {
+    const snappedRatio = snapPaneRatio(nextRatio);
+    setRatioState(snappedRatio);
+    savePaneRatio(snappedRatio);
+  }, []);
+
+  return { ratio, setRatio, commitRatio };
 }

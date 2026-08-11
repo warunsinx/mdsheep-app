@@ -9,10 +9,9 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("desktop drags the pane divider and restores the split after reload", async ({ page }, testInfo) => {
+test("desktop snaps the divider, collapses to endpoint rails, reopens, and persists", async ({ page }, testInfo) => {
   test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
   const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
-  const editorPane = page.getByLabel("Markdown source");
   await expect(separator).toBeVisible();
   await expect(separator).toHaveAttribute("aria-valuenow", "50");
 
@@ -22,14 +21,48 @@ test("desktop drags the pane divider and restores the split after reload", async
   expect(layoutBox).not.toBeNull();
   await page.mouse.move(dividerBox!.x + dividerBox!.width / 2, dividerBox!.y + 80);
   await page.mouse.down();
-  await page.mouse.move(layoutBox!.x + layoutBox!.width * 0.65, dividerBox!.y + 80, { steps: 8 });
+  await page.mouse.move(layoutBox!.x + layoutBox!.width * 0.26, dividerBox!.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
+
+  const quarterDivider = (await separator.boundingBox())!;
+  await page.mouse.move(quarterDivider.x + quarterDivider.width / 2, quarterDivider.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox!.x + layoutBox!.width * 0.74, dividerBox!.y + 80, { steps: 8 });
   await page.mouse.up();
 
-  await expect(separator).toHaveAttribute("aria-valuenow", "65");
-  await expect.poll(async () => (await editorPane.boundingBox())!.width / layoutBox!.width).toBeCloseTo(0.65, 1);
+  await expect(separator).toHaveAttribute("aria-valuenow", "75");
   await page.reload();
-  await expect(separator).toHaveAttribute("aria-valuenow", "65");
-  await expect.poll(async () => (await editorPane.boundingBox())!.width / (await page.locator("main").boundingBox())!.width).toBeCloseTo(0.65, 1);
+  await expect(separator).toHaveAttribute("aria-valuenow", "75");
+
+  const refreshedLayout = (await page.locator("main").boundingBox())!;
+  const refreshedDivider = (await separator.boundingBox())!;
+  await page.mouse.move(refreshedDivider.x + refreshedDivider.width / 2, refreshedDivider.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(refreshedLayout.x + refreshedLayout.width * 0.98, refreshedDivider.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "100");
+  const previewRail = page.getByRole("button", { name: "Reopen Preview pane" });
+  await expect(previewRail).toBeVisible();
+  await expect(previewRail).toHaveCSS("writing-mode", "vertical-rl");
+  await previewRail.click();
+  await expect(separator).toHaveAttribute("aria-valuenow", "75");
+
+  const reopenedDivider = (await separator.boundingBox())!;
+  await page.mouse.move(reopenedDivider.x + reopenedDivider.width / 2, reopenedDivider.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(refreshedLayout.x + refreshedLayout.width * 0.02, refreshedDivider.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "0");
+  const markdownRail = page.getByRole("button", { name: "Reopen Markdown editor" });
+  await expect(markdownRail).toBeVisible();
+  await expect(markdownRail).toHaveCSS("writing-mode", "vertical-rl");
+  await expect(page.getByRole("textbox", { name: "Markdown editor" })).toHaveCount(0);
+  await markdownRail.click();
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
+
+  await page.reload();
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
 });
 
 test("desktop supports live editing, persistence, and accessible UI", async ({ page }, testInfo) => {
@@ -52,6 +85,8 @@ test("desktop supports live editing, persistence, and accessible UI", async ({ p
 test("mobile defaults to edit and preserves content across view switches", async ({ page }, testInfo) => {
   test.skip(!isMobileProject(testInfo.project.name), "mobile behavior");
   const editor = page.getByLabel("Markdown editor");
+  await expect(page.getByRole("separator")).toBeHidden();
+  await expect(page.getByRole("button", { name: /Reopen (Markdown|Preview)/ })).toHaveCount(0);
   await expect(editor).toBeVisible();
   const fontSize = await editor.evaluate((element) =>
     Number.parseFloat(getComputedStyle(element).fontSize),
