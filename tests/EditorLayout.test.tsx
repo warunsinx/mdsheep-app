@@ -1,56 +1,84 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EditorLayout } from "@/components/EditorLayout";
 import { ThemeProvider } from "@/context/ThemeContext";
 
-describe("EditorLayout", () => {
-  it("switches to the mobile preview on touch-start while the editor is focused", () => {
-    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
-    const editor = screen.getByRole("textbox", { name: "Markdown editor" });
-    const previewTab = screen.getByRole("tab", { name: "preview" });
+const renderEditor = () => render(<ThemeProvider><EditorLayout /></ThemeProvider>);
 
-    editor.focus();
-    fireEvent.touchStart(previewTab);
+describe("EditorLayout mobile pane controls", () => {
+  it("associates visible Edit and Preview labels with same-name native radios", () => {
+    renderEditor();
 
-    expect(previewTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText("Rendered preview")).not.toHaveClass("max-md:hidden");
-    expect(screen.getByLabelText("Markdown source")).toHaveClass("max-md:hidden");
+    const editRadio = screen.getByRole("radio", { name: "Edit" });
+    const previewRadio = screen.getByRole("radio", { name: "Preview" });
+    const editLabel = document.querySelector<HTMLLabelElement>("label.pane-label-edit");
+    const previewLabel = document.querySelector<HTMLLabelElement>("label.pane-label-preview");
+
+    expect(editRadio).toHaveAttribute("type", "radio");
+    expect(editRadio).toBeChecked();
+    expect(previewRadio).not.toBeChecked();
+    expect(editRadio).toHaveAttribute("name", previewRadio.getAttribute("name"));
+    expect(editRadio.getAttribute("name")).toBeTruthy();
+    expect(editLabel).toHaveAttribute("for", editRadio.id);
+    expect(previewLabel).toHaveAttribute("for", previewRadio.id);
   });
 
-  it("switches to the mobile preview on touch pointer-down before click", () => {
-    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
-    const editor = screen.getByRole("textbox", { name: "Markdown editor" });
-    const previewTab = screen.getByRole("tab", { name: "preview" });
+  it("uses a native Preview label without synthetic interaction handlers", () => {
+    renderEditor();
 
-    editor.focus();
-    fireEvent.pointerDown(previewTab, { pointerType: "touch" });
-
-    expect(previewTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText("Rendered preview")).not.toHaveClass("max-md:hidden");
-    expect(screen.getByLabelText("Markdown source")).toHaveClass("max-md:hidden");
+    const previewLabel = document.querySelector<HTMLLabelElement>("label.pane-label-preview");
+    expect(previewLabel).toBeInstanceOf(HTMLLabelElement);
+    expect(previewLabel).not.toHaveAttribute("role");
+    expect(previewLabel).not.toHaveAttribute("tabindex");
+    expect(previewLabel).not.toHaveAttribute("aria-selected");
+    expect(previewLabel).not.toHaveAttribute("aria-controls");
+    expect(previewLabel?.onclick).toBeNull();
+    expect(previewLabel?.onpointerdown).toBeNull();
+    expect(previewLabel?.ontouchstart).toBeNull();
   });
 
-  it("updates the live preview and switches mobile panes without losing text", async () => {
+  it("exposes pane-mode hooks whose CSS is driven only by the checked radio", () => {
+    renderEditor();
+    const editRadio = screen.getByRole("radio", { name: "Edit" });
+    const previewRadio = screen.getByRole("radio", { name: "Preview" });
+
+    fireEvent.click(previewRadio);
+
+    expect(previewRadio).toBeChecked();
+    expect(editRadio).not.toBeChecked();
+    expect(screen.getByLabelText("Markdown source")).toHaveClass("editor-pane");
+    expect(screen.getByLabelText("Rendered preview")).toHaveClass("preview-pane");
+
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toContain(".pane-mode-edit:checked ~ main .preview-pane");
+    expect(css).toContain(".pane-mode-preview:checked ~ main .editor-pane");
+    expect(css).toContain(".pane-mode-edit:checked ~ .editor-toolbar .pane-label-edit");
+    expect(css).toContain(".pane-mode-preview:focus-visible ~ .editor-toolbar .pane-label-preview");
+  });
+
+  it("preserves edited text while the checked radio changes", async () => {
     const user = userEvent.setup();
-    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
+    renderEditor();
     const editor = screen.getByRole("textbox", { name: "Markdown editor" });
     await act(() => new Promise((resolve) => window.setTimeout(resolve, 1)));
     await user.clear(editor);
     await user.type(editor, "# Fresh draft");
-    await user.click(screen.getByRole("tab", { name: "preview" }));
+
+    await user.click(document.querySelector("label.pane-label-preview")!);
+
+    expect(screen.getByRole("radio", { name: "Preview" })).toBeChecked();
     expect(screen.getByRole("heading", { name: "Fresh draft" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Rendered preview")).not.toHaveClass("max-md:hidden");
-    expect(screen.getByLabelText("Markdown source")).toHaveClass("max-md:hidden");
-    await user.click(screen.getByRole("tab", { name: "edit" }));
+    await user.click(document.querySelector("label.pane-label-edit")!);
     expect(editor).toHaveValue("# Fresh draft");
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/Saved locally/i), { timeout: 1200 });
   });
 
-  it("returns to the edit pane after opening a file from mobile preview", async () => {
+  it("selects Edit after opening a file from Preview", async () => {
     const user = userEvent.setup();
-    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
-    await user.click(screen.getByRole("tab", { name: "preview" }));
+    renderEditor();
+    await user.click(document.querySelector("label.pane-label-preview")!);
+    expect(screen.getByRole("radio", { name: "Preview" })).toBeChecked();
 
     await user.upload(
       screen.getByLabelText("Choose a Markdown file"),
@@ -58,7 +86,7 @@ describe("EditorLayout", () => {
     );
 
     expect(await screen.findByRole("textbox", { name: "Markdown editor" })).toHaveValue("# Opened locally");
-    expect(screen.getByRole("tab", { name: "edit" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByLabelText("Markdown source")).not.toHaveClass("max-md:hidden");
+    expect(screen.getByRole("radio", { name: "Edit" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Preview" })).not.toBeChecked();
   });
 });

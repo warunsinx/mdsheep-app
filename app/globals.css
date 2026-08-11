@@ -29,6 +29,25 @@ button { cursor: pointer; }
   .pane-heading {
     @apply flex h-10 shrink-0 items-center justify-between border-b border-neutral-200 px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500 md:px-8 dark:border-neutral-800 dark:text-neutral-400;
   }
+  .pane-mode-label {
+    @apply cursor-pointer rounded-sm px-3 py-2 text-center text-sm font-medium text-neutral-500 transition-colors motion-reduce:transition-none hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100;
+  }
+}
+
+.pane-mode-edit:checked ~ .editor-toolbar .pane-label-edit,
+.pane-mode-preview:checked ~ .editor-toolbar .pane-label-preview {
+  background: #fff;
+  color: #171717;
+}
+.dark .pane-mode-edit:checked ~ .editor-toolbar .pane-label-edit,
+.dark .pane-mode-preview:checked ~ .editor-toolbar .pane-label-preview {
+  background: #262626;
+  color: #fff;
+}
+.pane-mode-edit:focus-visible ~ .editor-toolbar .pane-label-edit,
+.pane-mode-preview:focus-visible ~ .editor-toolbar .pane-label-preview {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .preview-scroll { overscroll-behavior: contain; }
@@ -42,4 +61,6 @@ button { cursor: pointer; }
 
 @media (max-width: 767px) {
   .pane-heading { height: 38px; }
+  .pane-mode-edit:checked ~ main .preview-pane,
+  .pane-mode-preview:checked ~ main .editor-pane { display: none; }
 }

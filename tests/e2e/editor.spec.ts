@@ -36,10 +36,10 @@ test("mobile defaults to edit and preserves content across view switches", async
   expect(fontSize).toBeGreaterThanOrEqual(16);
   await editor.fill("## Mobile thought");
   await editor.focus();
-  await page.getByRole("tab", { name: "Preview" }).tap();
+  await page.locator("label.pane-label-preview").tap();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("heading", { name: "Mobile thought" })).toBeVisible();
-  await page.getByRole("tab", { name: "Edit" }).click();
+  await page.locator("label.pane-label-edit").tap();
   await expect(editor).toHaveValue("## Mobile thought");
 });
 
@@ -48,7 +48,7 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
   const editor = page.getByLabel("Markdown editor");
 
   if (isMobileProject(testInfo.project.name)) {
-    await page.getByRole("tab", { name: "Preview" }).click();
+    await page.locator("label.pane-label-preview").tap();
     await expect(editor).toBeHidden();
   }
 
@@ -73,9 +73,9 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
   })).toBe(exactMarkdown);
   await expect(page.getByRole("status")).toContainText("Saved locally", { timeout: 1500 });
   if (isMobileProject(testInfo.project.name)) {
-    await expect(page.getByRole("tab", { name: "Edit" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("radio", { name: "Edit" })).toBeChecked();
     await expect(editor).toBeVisible();
-    await page.getByRole("tab", { name: "Preview" }).click();
+    await page.locator("label.pane-label-preview").tap();
   }
   await expect(page.getByRole("heading", { name: "Opened file" })).toBeVisible();
 });

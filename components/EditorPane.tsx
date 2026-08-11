@@ -1,19 +1,17 @@
 interface EditorPaneProps {
   value: string;
   onChange: (value: string) => void;
-  hidden?: boolean;
 }
 
-export function EditorPane({ value, onChange, hidden }: EditorPaneProps) {
+export function EditorPane({ value, onChange }: EditorPaneProps) {
   const words = value.trim() ? value.trim().split(/\s+/).length : 0;
   const lines = value.split("\n").length;
 
   return (
     <section
       id="edit-panel"
-      role="tabpanel"
       aria-label="Markdown source"
-      className={`${hidden ? "max-md:hidden" : ""} flex min-h-0 flex-1 flex-col bg-neutral-50/50 dark:bg-neutral-950`}
+      className="editor-pane flex min-h-0 flex-1 flex-col bg-neutral-50/50 dark:bg-neutral-950"
     >
       <div className="pane-heading">
         <span>Markdown</span>
