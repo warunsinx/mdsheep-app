@@ -1,10 +1,23 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { EditorLayout } from "@/components/EditorLayout";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 describe("EditorLayout", () => {
+  it("switches to the mobile preview on touch pointer-down before click", () => {
+    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
+    const editor = screen.getByRole("textbox", { name: "Markdown editor" });
+    const previewTab = screen.getByRole("tab", { name: "preview" });
+
+    editor.focus();
+    fireEvent.pointerDown(previewTab, { pointerType: "touch" });
+
+    expect(previewTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Rendered preview")).not.toHaveClass("max-md:hidden");
+    expect(screen.getByLabelText("Markdown source")).toHaveClass("max-md:hidden");
+  });
+
   it("updates the live preview and switches mobile panes without losing text", async () => {
     const user = userEvent.setup();
     render(<ThemeProvider><EditorLayout /></ThemeProvider>);

@@ -52,6 +52,9 @@ export function Toolbar({ markdown, saveStatus, viewMode, onViewModeChange }: To
               aria-controls={`${mode}-panel`}
               tabIndex={viewMode === mode ? 0 : -1}
               onKeyDown={handleTabKey}
+              onPointerDown={(event) => {
+                if (event.button === 0 && viewMode !== mode) onViewModeChange(mode);
+              }}
               onClick={() => onViewModeChange(mode)}
               className={`rounded-sm px-3 py-2 text-sm font-medium capitalize transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${viewMode === mode ? "bg-white text-neutral-950 dark:bg-neutral-800 dark:text-white" : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"}`}
             >
