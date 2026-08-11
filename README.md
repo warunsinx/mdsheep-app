@@ -2,6 +2,11 @@
 
 A small Markdown reader and editor I built for myself.
 
+## Try it
+
+- [md.0xwa.run](https://md.0xwa.run/)
+- [mdsheep-app.vercel.app](https://mdsheep-app.vercel.app/)
+
 ![MdSheep running on desktop and mobile](assets/github/mdsheep-dark-responsive-features.png)
 
 ## Why I made this
