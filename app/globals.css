@@ -261,7 +261,7 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 380px) {
-  .toolbar-brand, .toolbar-divider { display: none; }
+  .toolbar-brand-name, .toolbar-divider { display: none; }
   .editor-toolbar > div:first-child { gap: .25rem; padding-inline: .5rem; }
   .editor-toolbar > div:first-child > div:last-child { gap: .125rem; }
 }

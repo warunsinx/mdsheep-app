@@ -6,8 +6,9 @@ import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Markflow — Markdown + Mermaid Editor",
-  description: "A fast, private Markdown editor with live Mermaid diagrams.",
+  applicationName: "MdSheep",
+  title: "MdSheep — Markdown + Mermaid Editor",
+  description: "MdSheep is a fast, private Markdown editor with live Mermaid diagrams.",
 };
 
 export const viewport: Viewport = {

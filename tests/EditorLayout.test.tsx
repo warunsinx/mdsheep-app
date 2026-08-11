@@ -9,6 +9,14 @@ import { ThemeProvider } from "@/context/ThemeContext";
 const renderEditor = () => render(<ThemeProvider><EditorLayout /></ThemeProvider>);
 
 describe("EditorLayout mobile pane controls", () => {
+  it("renders the MD badge, desktop Sheep label, and accessible full brand", () => {
+    renderEditor();
+
+    expect(screen.getByText("MdSheep")).toHaveClass("sr-only");
+    expect(screen.getByText("Sheep")).toHaveClass("toolbar-brand-name", "hidden", "md:inline");
+    expect(screen.getByText("[MD]")).toHaveClass("bg-white", "text-orange-700", "dark:bg-black", "dark:text-orange-500");
+  });
+
   it("associates visible Edit and Preview labels with same-name native radios", () => {
     renderEditor();
 

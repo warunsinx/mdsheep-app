@@ -1,6 +1,5 @@
 "use client";
 
-import { Braces } from "lucide-react";
 import { ExportButton } from "./ExportButton";
 import { OpenButton } from "./OpenButton";
 import { ThemeToggle } from "./ThemeToggle";
@@ -22,10 +21,14 @@ export function Toolbar({ markdown, editRadioId, previewRadioId, onOpen, setting
     <header className="editor-toolbar z-10 shrink-0 border-b border-neutral-200 bg-white/95 dark:border-neutral-800 dark:bg-neutral-950/95">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-5">
         <div className="toolbar-brand flex min-w-0 items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-md bg-neutral-950 text-white dark:bg-white dark:text-neutral-950">
-            <Braces className="size-4" aria-hidden="true" />
+          <span
+            className="grid h-7 min-w-10 place-items-center rounded-md border border-orange-200 bg-white px-1.5 font-mono text-[10px] font-extrabold tracking-tight text-orange-700 dark:border-orange-950 dark:bg-black dark:text-orange-500"
+            aria-hidden="true"
+          >
+            [MD]
           </span>
-          <span className="truncate text-sm font-semibold tracking-tight">Markflow</span>
+          <span className="toolbar-brand-name hidden truncate text-sm font-semibold tracking-tight md:inline" aria-hidden="true">Sheep</span>
+          <span className="sr-only">MdSheep</span>
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeToggle />

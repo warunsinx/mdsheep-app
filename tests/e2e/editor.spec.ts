@@ -207,6 +207,8 @@ test("desktop endpoint content scrolls with explicit geometry", async ({ page },
 test("desktop supports live editing, persistence, and accessible UI", async ({ page }, testInfo) => {
   test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
   const editor = page.getByLabel("Markdown editor");
+  await expect(page.getByText("[MD]", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sheep", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Mermaid diagram")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByLabel("Mermaid diagram").locator("svg text").filter({ hasText: "Write Markdown" })).toBeVisible();
   await editor.fill("```mermaid\nthis is not valid mermaid\n```");
@@ -227,6 +229,8 @@ test("desktop supports live editing, persistence, and accessible UI", async ({ p
 test("mobile defaults to edit and preserves content across view switches", async ({ page }, testInfo) => {
   test.skip(!isMobileProject(testInfo.project.name), "mobile behavior");
   const editor = page.getByLabel("Markdown editor");
+  await expect(page.getByText("[MD]", { exact: true })).toBeVisible();
+  await expect(page.getByText("Sheep", { exact: true })).toBeHidden();
   await expect(page.getByRole("separator")).toBeHidden();
   await expect(page.getByRole("button", { name: /Reopen (Markdown|Preview)/ })).toHaveCount(0);
   await expect(editor).toBeVisible();

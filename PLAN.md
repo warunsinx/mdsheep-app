@@ -19,7 +19,7 @@ No state library needed — local component state + `localStorage` + React Conte
 
 ## 3. File Structure
 ```
-markdown-mermaid-editor/
+mdsheep/
 ├─ app/
 │  ├─ layout.tsx                 # Root layout, ThemeProvider, font, html data-theme attr
 │  ├─ page.tsx                   # Renders <EditorLayout />
