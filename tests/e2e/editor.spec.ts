@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+const isMobileProject = (projectName: string) => projectName.startsWith("mobile-");
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
@@ -8,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("desktop supports live editing, persistence, and accessible UI", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "desktop behavior");
+  test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
   const editor = page.getByLabel("Markdown editor");
   await expect(page.getByLabel("Mermaid diagram")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByLabel("Mermaid diagram").locator("svg text").filter({ hasText: "Write Markdown" })).toBeVisible();
@@ -25,7 +27,7 @@ test("desktop supports live editing, persistence, and accessible UI", async ({ p
 });
 
 test("mobile defaults to edit and preserves content across view switches", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "mobile behavior");
+  test.skip(!isMobileProject(testInfo.project.name), "mobile behavior");
   const editor = page.getByLabel("Markdown editor");
   await expect(editor).toBeVisible();
   const fontSize = await editor.evaluate((element) =>
@@ -33,7 +35,8 @@ test("mobile defaults to edit and preserves content across view switches", async
   );
   expect(fontSize).toBeGreaterThanOrEqual(16);
   await editor.fill("## Mobile thought");
-  await page.getByRole("tab", { name: "Preview" }).click();
+  await editor.focus();
+  await page.getByRole("tab", { name: "Preview" }).tap();
   await expect(editor).toBeHidden();
   await expect(page.getByRole("heading", { name: "Mobile thought" })).toBeVisible();
   await page.getByRole("tab", { name: "Edit" }).click();
@@ -44,7 +47,7 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
   const exactMarkdown = "# Opened file\n\nExact trailing space  \n";
   const editor = page.getByLabel("Markdown editor");
 
-  if (testInfo.project.name === "mobile") {
+  if (isMobileProject(testInfo.project.name)) {
     await page.getByRole("tab", { name: "Preview" }).click();
     await expect(editor).toBeHidden();
   }
@@ -64,7 +67,7 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
     return saved ? JSON.parse(saved).content : null;
   })).toBe(exactMarkdown);
   await expect(page.getByRole("status")).toContainText("Saved locally", { timeout: 1500 });
-  if (testInfo.project.name === "mobile") {
+  if (isMobileProject(testInfo.project.name)) {
     await expect(page.getByRole("tab", { name: "Edit" })).toHaveAttribute("aria-selected", "true");
     await expect(editor).toBeVisible();
     await page.getByRole("tab", { name: "Preview" }).click();

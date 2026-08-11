@@ -55,6 +55,9 @@ export function Toolbar({ markdown, saveStatus, viewMode, onViewModeChange, onOp
               aria-controls={`${mode}-panel`}
               tabIndex={viewMode === mode ? 0 : -1}
               onKeyDown={handleTabKey}
+              onTouchStart={() => {
+                if (viewMode !== mode) onViewModeChange(mode);
+              }}
               onPointerDown={(event) => {
                 if (event.button === 0 && viewMode !== mode) onViewModeChange(mode);
               }}

@@ -6,6 +6,7 @@ export default defineConfig({
   webServer: { command: "npm run dev", url: "http://127.0.0.1:3000", reuseExistingServer: true },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } },
+    { name: "mobile-chromium", use: { ...devices["iPhone 13"], browserName: "chromium" } },
+    { name: "mobile-webkit", use: { ...devices["iPhone 13"], browserName: "webkit" } },
   ],
 });

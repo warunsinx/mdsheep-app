@@ -5,6 +5,19 @@ import { EditorLayout } from "@/components/EditorLayout";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 describe("EditorLayout", () => {
+  it("switches to the mobile preview on touch-start while the editor is focused", () => {
+    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
+    const editor = screen.getByRole("textbox", { name: "Markdown editor" });
+    const previewTab = screen.getByRole("tab", { name: "preview" });
+
+    editor.focus();
+    fireEvent.touchStart(previewTab);
+
+    expect(previewTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Rendered preview")).not.toHaveClass("max-md:hidden");
+    expect(screen.getByLabelText("Markdown source")).toHaveClass("max-md:hidden");
+  });
+
   it("switches to the mobile preview on touch pointer-down before click", () => {
     render(<ThemeProvider><EditorLayout /></ThemeProvider>);
     const editor = screen.getByRole("textbox", { name: "Markdown editor" });
