@@ -37,7 +37,7 @@ export function EditorLayout() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const saveStatus = useAutosave(markdown, ready);
+  useAutosave(markdown, ready);
   const editorCollapseProgress = getCollapseProgress(ratio, "editor");
   const previewCollapseProgress = getCollapseProgress(ratio, "preview");
   const reopenEditor = useCallback(() => commitRatio(25), [commitRatio]);
@@ -51,7 +51,7 @@ export function EditorLayout() {
     <div className="flex h-dvh min-h-[420px] flex-col overflow-hidden bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50">
       <input ref={editRadioRef} id={editRadioId} className="pane-mode-edit sr-only" type="radio" name={paneModeName} aria-label="Edit" defaultChecked />
       <input id={previewRadioId} className="pane-mode-preview sr-only" type="radio" name={paneModeName} aria-label="Preview" />
-      <Toolbar markdown={markdown} saveStatus={saveStatus} editRadioId={editRadioId} previewRadioId={previewRadioId} onOpen={handleOpen} settings={settings} onSettingsChange={updateSettings} onSettingsReset={reset} />
+      <Toolbar markdown={markdown} editRadioId={editRadioId} previewRadioId={previewRadioId} onOpen={handleOpen} settings={settings} onSettingsChange={updateSettings} onSettingsReset={reset} />
       <main
         className={`pane-layout min-h-0 flex-1${isDesktop && ratio === 0 ? " pane-layout-editor-collapsed" : ""}${isDesktop && ratio === 100 ? " pane-layout-preview-collapsed" : ""}`}
         style={{

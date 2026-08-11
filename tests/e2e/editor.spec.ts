@@ -208,7 +208,10 @@ test("desktop supports live editing, persistence, and accessible UI", async ({ p
   await editor.fill("# Playwright draft\n\n**Live** preview");
   await expect(page.getByRole("heading", { name: "Playwright draft" })).toBeVisible();
   await expect(page.getByLabel("Rendered preview")).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Saved locally", { timeout: 1500 });
+  await expect.poll(() => page.evaluate(() => {
+    const saved = localStorage.getItem("md-editor:content:v1");
+    return saved ? JSON.parse(saved).content : "";
+  })).toContain("Playwright draft");
   await page.reload();
   await expect(editor).toHaveValue(/Playwright draft/);
   const results = await new AxeBuilder({ page }).analyze();
@@ -262,7 +265,6 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
     const saved = localStorage.getItem("md-editor:content:v1");
     return saved ? JSON.parse(saved).content : null;
   })).toBe(exactMarkdown);
-  await expect(page.getByRole("status")).toContainText("Saved locally", { timeout: 1500 });
   if (isMobileProject(testInfo.project.name)) {
     await expect(page.getByRole("radio", { name: "Edit" })).toBeChecked();
     await expect(editor).toBeVisible();
