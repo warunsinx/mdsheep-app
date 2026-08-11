@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { THEME_STORAGE_KEY } from "@/lib/constants";
-import { loadTheme, resolveTheme, type ResolvedTheme, type ThemePreference } from "@/lib/theme";
+import { loadTheme, type ResolvedTheme, type ThemePreference } from "@/lib/theme";
 
 interface ThemeValue {
   preference: ThemePreference;
@@ -13,30 +13,25 @@ interface ThemeValue {
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
-  const [systemIsDark, setSystemIsDark] = useState(false);
+  const [preference, setPreferenceState] = useState<ThemePreference>("light");
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystemIsDark(media.matches);
     const timer = window.setTimeout(() => {
       setPreferenceState(loadTheme());
-      update();
+      setInitialized(true);
     }, 0);
-    media.addEventListener("change", update);
-    return () => {
-      window.clearTimeout(timer);
-      media.removeEventListener("change", update);
-    };
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const resolved = resolveTheme(preference, systemIsDark);
+  const resolved: ResolvedTheme = preference;
   useEffect(() => {
+    if (!initialized) return;
     const root = document.documentElement;
     root.classList.toggle("dark", resolved === "dark");
     root.dataset.theme = resolved;
     root.style.colorScheme = resolved;
-  }, [resolved]);
+  }, [initialized, resolved]);
 
   const setPreference = (theme: ThemePreference) => {
     setPreferenceState(theme);

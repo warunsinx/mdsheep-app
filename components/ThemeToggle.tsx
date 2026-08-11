@@ -1,15 +1,15 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { nextTheme } from "@/lib/theme";
 
-const displayNames = { light: "Light", dark: "Dark", system: "System" } as const;
+const displayNames = { light: "Light", dark: "Dark" } as const;
 
 export function ThemeToggle() {
   const { preference, setPreference } = useTheme();
   const next = nextTheme(preference);
-  const Icon = preference === "light" ? Sun : preference === "dark" ? Moon : Monitor;
+  const Icon = preference === "light" ? Sun : Moon;
 
   return (
     <button

@@ -1,24 +1,24 @@
 import { THEME_STORAGE_KEY } from "./constants";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+export type ThemePreference = "light" | "dark";
+export type ResolvedTheme = ThemePreference;
 
-export const THEMES: ThemePreference[] = ["light", "dark", "system"];
+export const THEMES: ThemePreference[] = ["light", "dark"];
 
 export function isThemePreference(value: unknown): value is ThemePreference {
-  return value === "light" || value === "dark" || value === "system";
+  return value === "light" || value === "dark";
 }
 
-export function resolveTheme(preference: ThemePreference, systemIsDark: boolean): ResolvedTheme {
-  return preference === "system" ? (systemIsDark ? "dark" : "light") : preference;
+export function resolveTheme(preference: ThemePreference): ResolvedTheme {
+  return preference;
 }
 
-export function loadTheme(): ThemePreference {
+export function loadTheme(systemIsDark = window.matchMedia("(prefers-color-scheme: dark)").matches): ThemePreference {
   try {
     const value = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isThemePreference(value) ? value : "system";
+    return isThemePreference(value) ? value : systemIsDark ? "dark" : "light";
   } catch {
-    return "system";
+    return systemIsDark ? "dark" : "light";
   }
 }
 
