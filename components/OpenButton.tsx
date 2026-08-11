@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { FolderOpen } from "lucide-react";
 
 const ACCEPTED_MARKDOWN = ".md,.markdown,text/markdown,text/plain";
 
 export function OpenButton({ onOpen }: { onOpen: (markdown: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [error, setError] = useState("");
 
   const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,6 +28,7 @@ export function OpenButton({ onOpen }: { onOpen: (markdown: string) => void }) {
   return (
     <>
       <input
+        id={inputId}
         ref={inputRef}
         type="file"
         accept={ACCEPTED_MARKDOWN}
@@ -34,15 +36,22 @@ export function OpenButton({ onOpen }: { onOpen: (markdown: string) => void }) {
         className="sr-only"
         onChange={handleChange}
       />
-      <button
-        type="button"
+      <label
+        htmlFor={inputId}
+        role="button"
+        tabIndex={0}
         className="button-secondary"
         aria-label="Open Markdown file"
-        onClick={() => inputRef.current?.click()}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
       >
         <FolderOpen className="size-4" aria-hidden="true" />
         <span className="hidden sm:inline">Open</span>
-      </button>
+      </label>
       {error ? <span className="sr-only" role="alert">{error}</span> : null}
     </>
   );

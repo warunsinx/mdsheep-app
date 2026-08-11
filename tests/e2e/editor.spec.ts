@@ -53,7 +53,12 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
   }
 
   const chooserPromise = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Open Markdown file" }).click();
+  const openAction = page.getByRole("button", { name: "Open Markdown file" });
+  if (isMobileProject(testInfo.project.name)) {
+    await openAction.tap();
+  } else {
+    await openAction.click();
+  }
   const chooser = await chooserPromise;
   await chooser.setFiles({
     name: "local.markdown",

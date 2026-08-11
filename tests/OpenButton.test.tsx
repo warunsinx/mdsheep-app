@@ -4,6 +4,24 @@ import { describe, expect, it, vi } from "vitest";
 import { OpenButton } from "@/components/OpenButton";
 
 describe("OpenButton", () => {
+  it("uses native label activation for the visible Open action", () => {
+    render(<OpenButton onOpen={vi.fn()} />);
+
+    const openAction = screen.getByRole("button", { name: "Open Markdown file" });
+    const input = screen.getByLabelText("Choose a Markdown file");
+
+    expect(openAction.tagName).toBe("LABEL");
+    expect(openAction).toHaveAttribute("for", input.id);
+    expect(input.id).not.toBe("");
+    expect(openAction).not.toHaveAttribute("onclick");
+    expect(openAction).toHaveAttribute("tabindex", "0");
+
+    const inputClick = vi.spyOn(input, "click");
+    fireEvent.keyDown(openAction, { key: "Enter" });
+    fireEvent.keyDown(openAction, { key: " " });
+    expect(inputClick).toHaveBeenCalledTimes(2);
+  });
+
   it("opens an accepted local Markdown file, preserves its exact text, and resets for reopening", async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
