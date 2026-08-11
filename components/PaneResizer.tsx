@@ -36,6 +36,9 @@ export function PaneResizer({ ratio, onChange, onCommit }: PaneResizerProps) {
       const bounds = layout.getBoundingClientRect();
       latestRatio = clampPaneRatio(((moveEvent.clientX - bounds.left) / bounds.width) * 100);
       onChange(latestRatio);
+      // Leaving an endpoint changes the React-owned layout class list. Restore
+      // the transient drag marker after that update so the low-cost mask stays active.
+      layout.classList.add("pane-is-dragging");
     };
     const finishDragging = () => {
       window.removeEventListener("pointermove", handlePointerMove);

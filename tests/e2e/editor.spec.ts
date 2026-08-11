@@ -63,7 +63,8 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   const markdownRail = page.getByRole("button", { name: "Reopen Markdown editor" });
   await expect(markdownRail).toBeVisible();
   await expect(markdownRail).toHaveCSS("writing-mode", "vertical-rl");
-  await expect(page.getByRole("textbox", { name: "Markdown editor" })).toHaveCount(0);
+  await expect(page.locator("#markdown-editor")).toHaveCount(1);
+  await expect(page.locator("#markdown-editor")).toBeHidden();
   await markdownRail.click();
   await expect(separator).toHaveAttribute("aria-valuenow", "25");
 
@@ -76,29 +77,34 @@ test("desktop drags smoothly through frosted collapse ranges and snaps on releas
   await page.setViewportSize({ width: 1200, height: 720 });
   const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
   const layout = page.locator("main.pane-layout");
+  await separator.press("Home");
+  await layout.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+  const editor = page.locator("#markdown-editor");
+  await editor.evaluate((node) => { (window as typeof window & { __endpointEditor?: Element }).__endpointEditor = node; });
   const layoutBox = (await layout.boundingBox())!;
   const dividerBox = (await separator.boundingBox())!;
 
   await page.mouse.move(dividerBox.x + dividerBox.width / 2, dividerBox.y + 80);
   await page.mouse.down();
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.05, dividerBox.y + 80, { steps: 2 });
+  await expect(separator).toHaveAttribute("aria-valuenow", "5");
+  await page.screenshot({ path: testInfo.outputPath("collapse-05.png") });
   await page.mouse.move(layoutBox.x + layoutBox.width * 0.12, dividerBox.y + 80);
   await expect(separator).toHaveAttribute("aria-valuenow", "12");
+  expect(await editor.evaluate((node) => node === (window as typeof window & { __endpointEditor?: Element }).__endpointEditor)).toBe(true);
   await expect(layout).toHaveClass(/pane-is-dragging/);
   const editorOverlay = await page.locator(".editor-pane").evaluate((pane) => {
     const style = getComputedStyle(pane, "::after");
-    return { opacity: Number(style.opacity), backdropFilter: style.backdropFilter };
+    return { opacity: Number(style.opacity), backdropFilter: style.backdropFilter, background: style.backgroundColor };
   });
-  expect(editorOverlay.opacity).toBeGreaterThan(0.4);
-  expect(editorOverlay.opacity).toBeLessThan(0.65);
-  expect(editorOverlay.backdropFilter).toContain("blur");
+  expect(editorOverlay.opacity).toBeGreaterThan(0.95);
+  expect(editorOverlay.background).toMatch(/0\.99/);
+  expect(editorOverlay.backdropFilter).toContain("blur(2px)");
+  await page.screenshot({ path: testInfo.outputPath("collapse-12.png") });
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.25, dividerBox.y + 80, { steps: 6 });
   await page.mouse.up();
-  await expect(separator).toHaveAttribute("aria-valuenow", "0");
-  await expect(page.getByRole("button", { name: "Reopen Markdown editor" })).toBeVisible();
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
 
-  await page.getByRole("button", { name: "Reopen Markdown editor" }).click();
-  await page.locator("main.pane-layout").evaluate((node) =>
-    Promise.all(node.getAnimations().map((animation) => animation.finished)),
-  );
   const reopenedDivider = (await separator.boundingBox())!;
   await page.mouse.move(reopenedDivider.x + reopenedDivider.width / 2, reopenedDivider.y + 80);
   await page.mouse.down();
@@ -108,12 +114,21 @@ test("desktop drags smoothly through frosted collapse ranges and snaps on releas
     const style = getComputedStyle(pane, "::after");
     return { opacity: Number(style.opacity), backdropFilter: style.backdropFilter };
   });
-  expect(previewOverlay.opacity).toBeGreaterThan(0.4);
-  expect(previewOverlay.opacity).toBeLessThan(0.65);
-  expect(previewOverlay.backdropFilter).toContain("blur");
+  expect(previewOverlay.opacity).toBeGreaterThan(0.85);
+  await page.screenshot({ path: testInfo.outputPath("collapse-88.png") });
   await page.mouse.up();
   await expect(separator).toHaveAttribute("aria-valuenow", "100");
   await expect(page.getByRole("button", { name: "Reopen Preview pane" })).toBeVisible();
+  await layout.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+  const collapsedPreviewDivider = (await separator.boundingBox())!;
+  await page.mouse.move(collapsedPreviewDivider.x + collapsedPreviewDivider.width / 2, collapsedPreviewDivider.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.95, collapsedPreviewDivider.y + 80, { steps: 2 });
+  await expect(separator).toHaveAttribute("aria-valuenow", "95");
+  await page.screenshot({ path: testInfo.outputPath("collapse-95.png") });
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.75, collapsedPreviewDivider.y + 80, { steps: 6 });
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "75");
 });
 
 test("desktop endpoint content scrolls with explicit geometry", async ({ page }, testInfo) => {

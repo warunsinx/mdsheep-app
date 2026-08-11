@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { DEFAULT_DOC } from "@/lib/constants";
 import { loadDocument } from "@/lib/storage";
 import { useAutosave } from "@/hooks/useAutosave";
@@ -11,6 +11,11 @@ import { Toolbar } from "./Toolbar";
 import { PaneResizer } from "./PaneResizer";
 import { useSettings } from "@/hooks/useSettings";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+
+export function getCollapseProgress(ratio: number, pane: "editor" | "preview") {
+  const distance = pane === "editor" ? ratio : 100 - ratio;
+  return distance > 0 && distance < 25 ? 1 - (distance / 25) ** 5 : 0;
+}
 
 export function EditorLayout() {
   const [markdown, setMarkdown] = useState(DEFAULT_DOC);
@@ -33,8 +38,10 @@ export function EditorLayout() {
   }, []);
 
   const saveStatus = useAutosave(markdown, ready);
-  const editorCollapseProgress = ratio > 0 && ratio < 25 ? 1 - ratio / 25 : 0;
-  const previewCollapseProgress = ratio > 75 && ratio < 100 ? (ratio - 75) / 25 : 0;
+  const editorCollapseProgress = getCollapseProgress(ratio, "editor");
+  const previewCollapseProgress = getCollapseProgress(ratio, "preview");
+  const reopenEditor = useCallback(() => commitRatio(25), [commitRatio]);
+  const reopenPreview = useCallback(() => commitRatio(75), [commitRatio]);
   const handleOpen = (content: string) => {
     setMarkdown(content);
     if (editRadioRef.current) editRadioRef.current.checked = true;
@@ -53,9 +60,9 @@ export function EditorLayout() {
           "--preview-collapse-progress": previewCollapseProgress,
         } as CSSProperties}
       >
-        <EditorPane value={markdown} onChange={setMarkdown} settings={settings} collapsed={isDesktop && ratio === 0} onReopen={() => commitRatio(25)} />
+        <EditorPane value={markdown} onChange={setMarkdown} settings={settings} collapsed={isDesktop && ratio === 0} onReopen={reopenEditor} />
         <PaneResizer ratio={ratio} onChange={setRatio} onCommit={commitRatio} />
-        <PreviewPane markdown={markdown} fontSize={settings.previewFontSize} collapsed={isDesktop && ratio === 100} onReopen={() => commitRatio(75)} />
+        <PreviewPane markdown={markdown} fontSize={settings.previewFontSize} collapsed={isDesktop && ratio === 100} onReopen={reopenPreview} />
       </main>
     </div>
   );

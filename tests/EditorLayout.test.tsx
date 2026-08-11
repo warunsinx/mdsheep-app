@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EditorLayout } from "@/components/EditorLayout";
+import { getCollapseProgress } from "@/components/EditorLayout";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 const renderEditor = () => render(<ThemeProvider><EditorLayout /></ThemeProvider>);
@@ -116,10 +117,11 @@ describe("EditorLayout mobile pane controls", () => {
     expect(layout.style.getPropertyValue("--preview-collapse-progress")).toBe("0");
 
     const css = readFileSync("app/globals.css", "utf8");
-    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\),\s*\.preview-pane:not\(\.pane-rail-pane\)\s*\{[\s\S]*?position:\s*relative[\s\S]*?isolation:\s*isolate/);
-    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\)::after,\s*\.preview-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?pointer-events:\s*none[\s\S]*?backdrop-filter:\s*blur\(/);
-    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?opacity:\s*var\(--editor-collapse-progress\)/);
-    expect(css).toMatch(/\.preview-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?opacity:\s*var\(--preview-collapse-progress\)/);
-    expect(css).toMatch(/\.pane-layout\.pane-is-dragging[\s\S]*?::after\s*\{[\s\S]*?transition:\s*none/);
+    expect(getCollapseProgress(12, "editor")).toBeCloseTo(0.9745196032, 6);
+    expect(getCollapseProgress(88, "preview")).toBeCloseTo(0.9745196032, 6);
+    expect(css).toMatch(/\.editor-pane::after,\s*\.preview-pane::after\s*\{[\s\S]*?pointer-events:\s*none[\s\S]*?background:\s*rgb\(255 255 255 \/ \.9\)[\s\S]*?backdrop-filter:\s*blur\((?:1[2-6])px\)/);
+    expect(css).toMatch(/\.editor-pane::after\s*\{[\s\S]*?opacity:\s*var\(--editor-collapse-progress\)/);
+    expect(css).toMatch(/\.preview-pane::after\s*\{[\s\S]*?opacity:\s*var\(--preview-collapse-progress\)/);
+    expect(css).toMatch(/\.pane-layout\.pane-is-dragging[\s\S]*?::after\s*\{[\s\S]*?background:\s*rgb\(255 255 255 \/ \.99[0-9]?\)[\s\S]*?backdrop-filter:\s*blur\([0-2]px\)[\s\S]*?transition:\s*none/);
   });
 });
