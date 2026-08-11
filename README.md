@@ -1,6 +1,6 @@
 # Markflow
 
-A polished, private Markdown and Mermaid editor built with Next.js App Router, TypeScript, and Tailwind CSS. It can open local Markdown files, provides a live GFM preview, sanitized Mermaid SVG rendering, local autosave, an OS-initialized light/dark toggle with persisted choices, and exact Markdown export.
+A polished, private Markdown and Mermaid editor built with Next.js App Router, TypeScript, and Tailwind CSS. It can open local Markdown files, provides a live GFM preview, sanitized Mermaid SVG rendering, local autosave, persisted writing and preview settings, an OS-initialized light/dark toggle with persisted choices, and exact Markdown export.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Drafts and theme preferences are stored only in your browser's local storage.
+Open [http://localhost:3000](http://localhost:3000). Drafts, theme preferences, and settings are stored only in your browser's local storage. The Settings cog controls editor and preview font sizes, line spacing, word wrap, spellcheck, and word/line statistics; Reset defaults restores the original writing experience.
 
 ## Commands
 

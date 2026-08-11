@@ -102,3 +102,37 @@ test("opens a selected local Markdown file on desktop and mobile", async ({ page
   }
   await expect(page.getByRole("heading", { name: "Opened file" })).toBeVisible();
 });
+
+test("settings apply live and persist after reload", async ({ page }) => {
+  await page.getByRole("button", { name: "Settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("slider", { name: "Editor font size" }).fill("20");
+  await dialog.getByRole("slider", { name: "Preview font size" }).fill("18");
+  await dialog.getByRole("combobox", { name: "Line spacing" }).selectOption("compact");
+  await dialog.getByRole("checkbox", { name: "Word wrap" }).uncheck();
+  await dialog.getByRole("checkbox", { name: "Spellcheck" }).uncheck();
+  await dialog.getByRole("checkbox", { name: "Show word and line stats" }).uncheck();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+
+  const editor = page.getByLabel("Markdown editor");
+  await expect(editor).toHaveCSS("font-size", "20px");
+  await expect(editor).toHaveAttribute("wrap", "off");
+  await expect(editor).toHaveAttribute("spellcheck", "false");
+  await expect(page.getByLabel("Preview content")).toHaveCSS("font-size", "18px");
+  await expect(page.locator("#document-count")).toHaveCount(0);
+
+  await page.reload();
+  await expect(editor).toHaveCSS("font-size", "20px");
+  await expect(editor).toHaveAttribute("wrap", "off");
+  await expect(page.getByLabel("Preview content")).toHaveCSS("font-size", "18px");
+});
+
+test("toolbar does not overflow a 320px viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+  const overflow = await page.locator(".editor-toolbar").evaluate((toolbar) =>
+    toolbar.scrollWidth > toolbar.clientWidth,
+  );
+  expect(overflow).toBe(false);
+});
