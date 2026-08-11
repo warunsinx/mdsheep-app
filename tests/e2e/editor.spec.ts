@@ -39,3 +39,35 @@ test("mobile defaults to edit and preserves content across view switches", async
   await page.getByRole("tab", { name: "Edit" }).click();
   await expect(editor).toHaveValue("## Mobile thought");
 });
+
+test("opens a selected local Markdown file on desktop and mobile", async ({ page }, testInfo) => {
+  const exactMarkdown = "# Opened file\n\nExact trailing space  \n";
+  const editor = page.getByLabel("Markdown editor");
+
+  if (testInfo.project.name === "mobile") {
+    await page.getByRole("tab", { name: "Preview" }).click();
+    await expect(editor).toBeHidden();
+  }
+
+  const chooserPromise = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open Markdown file" }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles({
+    name: "local.markdown",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(exactMarkdown),
+  });
+
+  await expect(editor).toHaveValue(exactMarkdown);
+  await expect.poll(() => page.evaluate(() => {
+    const saved = localStorage.getItem("md-editor:content:v1");
+    return saved ? JSON.parse(saved).content : null;
+  })).toBe(exactMarkdown);
+  await expect(page.getByRole("status")).toContainText("Saved locally", { timeout: 1500 });
+  if (testInfo.project.name === "mobile") {
+    await expect(page.getByRole("tab", { name: "Edit" })).toHaveAttribute("aria-selected", "true");
+    await expect(editor).toBeVisible();
+    await page.getByRole("tab", { name: "Preview" }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Opened file" })).toBeVisible();
+});

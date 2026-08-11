@@ -24,9 +24,14 @@ export function EditorLayout() {
   }, []);
 
   const saveStatus = useAutosave(markdown, ready);
+  const handleOpen = (content: string) => {
+    setMarkdown(content);
+    setViewMode("edit");
+  };
+
   return (
     <div className="flex h-dvh min-h-[420px] flex-col overflow-hidden bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50">
-      <Toolbar markdown={markdown} saveStatus={saveStatus} viewMode={viewMode} onViewModeChange={setViewMode} />
+      <Toolbar markdown={markdown} saveStatus={saveStatus} viewMode={viewMode} onViewModeChange={setViewMode} onOpen={handleOpen} />
       <main className="flex min-h-0 flex-1">
         <EditorPane value={markdown} onChange={setMarkdown} hidden={!isDesktop && viewMode !== "edit"} />
         <div className="hidden border-l border-neutral-200 md:block dark:border-neutral-800" aria-hidden="true" />

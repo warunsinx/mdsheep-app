@@ -33,4 +33,19 @@ describe("EditorLayout", () => {
     expect(editor).toHaveValue("# Fresh draft");
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/Saved locally/i), { timeout: 1200 });
   });
+
+  it("returns to the edit pane after opening a file from mobile preview", async () => {
+    const user = userEvent.setup();
+    render(<ThemeProvider><EditorLayout /></ThemeProvider>);
+    await user.click(screen.getByRole("tab", { name: "preview" }));
+
+    await user.upload(
+      screen.getByLabelText("Choose a Markdown file"),
+      new File(["# Opened locally"], "opened.markdown", { type: "text/plain" }),
+    );
+
+    expect(await screen.findByRole("textbox", { name: "Markdown editor" })).toHaveValue("# Opened locally");
+    expect(screen.getByRole("tab", { name: "edit" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Markdown source")).not.toHaveClass("max-md:hidden");
+  });
 });

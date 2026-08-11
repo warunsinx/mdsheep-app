@@ -3,6 +3,7 @@
 import { Braces } from "lucide-react";
 import type { SaveStatus } from "@/hooks/useAutosave";
 import { ExportButton } from "./ExportButton";
+import { OpenButton } from "./OpenButton";
 import { SaveStatusIndicator } from "./SaveStatusIndicator";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -13,9 +14,10 @@ interface ToolbarProps {
   saveStatus: SaveStatus;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
+  onOpen: (markdown: string) => void;
 }
 
-export function Toolbar({ markdown, saveStatus, viewMode, onViewModeChange }: ToolbarProps) {
+export function Toolbar({ markdown, saveStatus, viewMode, onViewModeChange, onOpen }: ToolbarProps) {
   const handleTabKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
@@ -37,6 +39,7 @@ export function Toolbar({ markdown, saveStatus, viewMode, onViewModeChange }: To
         <SaveStatusIndicator status={saveStatus} />
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeToggle />
+          <OpenButton onOpen={onOpen} />
           <ExportButton markdown={markdown} />
         </div>
       </div>

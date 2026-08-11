@@ -1,6 +1,6 @@
 # Markflow
 
-A polished, private Markdown and Mermaid editor built with Next.js App Router, TypeScript, and Tailwind CSS. It provides a live GFM preview, sanitized Mermaid SVG rendering, local autosave, an OS-initialized light/dark toggle with persisted choices, and exact Markdown export.
+A polished, private Markdown and Mermaid editor built with Next.js App Router, TypeScript, and Tailwind CSS. It can open local Markdown files, provides a live GFM preview, sanitized Mermaid SVG rendering, local autosave, an OS-initialized light/dark toggle with persisted choices, and exact Markdown export.
 
 ## Requirements
 
