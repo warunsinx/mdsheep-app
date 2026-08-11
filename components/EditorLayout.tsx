@@ -33,6 +33,8 @@ export function EditorLayout() {
   }, []);
 
   const saveStatus = useAutosave(markdown, ready);
+  const editorCollapseProgress = ratio > 0 && ratio < 25 ? 1 - ratio / 25 : 0;
+  const previewCollapseProgress = ratio > 75 && ratio < 100 ? (ratio - 75) / 25 : 0;
   const handleOpen = (content: string) => {
     setMarkdown(content);
     if (editRadioRef.current) editRadioRef.current.checked = true;
@@ -45,7 +47,11 @@ export function EditorLayout() {
       <Toolbar markdown={markdown} saveStatus={saveStatus} editRadioId={editRadioId} previewRadioId={previewRadioId} onOpen={handleOpen} settings={settings} onSettingsChange={updateSettings} onSettingsReset={reset} />
       <main
         className={`pane-layout min-h-0 flex-1${isDesktop && ratio === 0 ? " pane-layout-editor-collapsed" : ""}${isDesktop && ratio === 100 ? " pane-layout-preview-collapsed" : ""}`}
-        style={{ "--editor-share": `${ratio}%` } as CSSProperties}
+        style={{
+          "--editor-share": `${ratio}%`,
+          "--editor-collapse-progress": editorCollapseProgress,
+          "--preview-collapse-progress": previewCollapseProgress,
+        } as CSSProperties}
       >
         <EditorPane value={markdown} onChange={setMarkdown} settings={settings} collapsed={isDesktop && ratio === 0} onReopen={() => commitRatio(25)} />
         <PaneResizer ratio={ratio} onChange={setRatio} onCommit={commitRatio} />

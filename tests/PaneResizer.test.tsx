@@ -53,7 +53,7 @@ describe("PaneResizer", () => {
     expect(onCommit).toHaveBeenCalledWith(75);
   });
 
-  it("magnetizes the live pointer value before release and marks the layout as dragging", () => {
+  it("keeps the exact clamped live pointer value, then snaps only on release", () => {
     const onChange = vi.fn();
     const onCommit = vi.fn();
     render(<main><PaneResizer ratio={50} onChange={onChange} onCommit={onCommit} /></main>);
@@ -67,7 +67,8 @@ describe("PaneResizer", () => {
     fireEvent.pointerDown(separator, { pointerId: 1 });
     expect(layout).toHaveClass("pane-is-dragging");
     fireEvent.pointerMove(window, { clientX: 270, pointerId: 1 });
-    expect(onChange).toHaveBeenLastCalledWith(25);
+    expect(onChange).toHaveBeenLastCalledWith(27);
+    expect(onCommit).not.toHaveBeenCalled();
     fireEvent.pointerUp(window, { pointerId: 1 });
     expect(layout).not.toHaveClass("pane-is-dragging");
     expect(onCommit).toHaveBeenLastCalledWith(25);

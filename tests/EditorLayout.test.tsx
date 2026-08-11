@@ -107,4 +107,19 @@ describe("EditorLayout mobile pane controls", () => {
     expect(css).toMatch(/\.pane-layout\s*\{[\s\S]*?transition:\s*grid-template-columns/);
     expect(css).toMatch(/\.pane-layout\.pane-is-dragging\s*\{[\s\S]*?transition:\s*none/);
   });
+
+  it("exposes progressive collapse variables and frosted pane overlays", () => {
+    renderEditor();
+
+    const layout = document.querySelector<HTMLElement>("main.pane-layout")!;
+    expect(layout.style.getPropertyValue("--editor-collapse-progress")).toBe("0");
+    expect(layout.style.getPropertyValue("--preview-collapse-progress")).toBe("0");
+
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\),\s*\.preview-pane:not\(\.pane-rail-pane\)\s*\{[\s\S]*?position:\s*relative[\s\S]*?isolation:\s*isolate/);
+    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\)::after,\s*\.preview-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?pointer-events:\s*none[\s\S]*?backdrop-filter:\s*blur\(/);
+    expect(css).toMatch(/\.editor-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?opacity:\s*var\(--editor-collapse-progress\)/);
+    expect(css).toMatch(/\.preview-pane:not\(\.pane-rail-pane\)::after\s*\{[\s\S]*?opacity:\s*var\(--preview-collapse-progress\)/);
+    expect(css).toMatch(/\.pane-layout\.pane-is-dragging[\s\S]*?::after\s*\{[\s\S]*?transition:\s*none/);
+  });
 });

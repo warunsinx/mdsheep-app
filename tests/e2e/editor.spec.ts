@@ -71,7 +71,52 @@ test("desktop snaps the divider, collapses to endpoint rails, reopens, and persi
   await expect(separator).toHaveAttribute("aria-valuenow", "25");
 });
 
-test("desktop magnetizes live and endpoint content scrolls with explicit geometry", async ({ page }, testInfo) => {
+test("desktop drags smoothly through frosted collapse ranges and snaps on release", async ({ page }, testInfo) => {
+  test.skip(isMobileProject(testInfo.project.name), "desktop behavior");
+  await page.setViewportSize({ width: 1200, height: 720 });
+  const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
+  const layout = page.locator("main.pane-layout");
+  const layoutBox = (await layout.boundingBox())!;
+  const dividerBox = (await separator.boundingBox())!;
+
+  await page.mouse.move(dividerBox.x + dividerBox.width / 2, dividerBox.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.12, dividerBox.y + 80);
+  await expect(separator).toHaveAttribute("aria-valuenow", "12");
+  await expect(layout).toHaveClass(/pane-is-dragging/);
+  const editorOverlay = await page.locator(".editor-pane").evaluate((pane) => {
+    const style = getComputedStyle(pane, "::after");
+    return { opacity: Number(style.opacity), backdropFilter: style.backdropFilter };
+  });
+  expect(editorOverlay.opacity).toBeGreaterThan(0.4);
+  expect(editorOverlay.opacity).toBeLessThan(0.65);
+  expect(editorOverlay.backdropFilter).toContain("blur");
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "0");
+  await expect(page.getByRole("button", { name: "Reopen Markdown editor" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Reopen Markdown editor" }).click();
+  await page.locator("main.pane-layout").evaluate((node) =>
+    Promise.all(node.getAnimations().map((animation) => animation.finished)),
+  );
+  const reopenedDivider = (await separator.boundingBox())!;
+  await page.mouse.move(reopenedDivider.x + reopenedDivider.width / 2, reopenedDivider.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(layoutBox.x + layoutBox.width * 0.88, reopenedDivider.y + 80);
+  await expect(separator).toHaveAttribute("aria-valuenow", "88");
+  const previewOverlay = await page.locator(".preview-pane").evaluate((pane) => {
+    const style = getComputedStyle(pane, "::after");
+    return { opacity: Number(style.opacity), backdropFilter: style.backdropFilter };
+  });
+  expect(previewOverlay.opacity).toBeGreaterThan(0.4);
+  expect(previewOverlay.opacity).toBeLessThan(0.65);
+  expect(previewOverlay.backdropFilter).toContain("blur");
+  await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "100");
+  await expect(page.getByRole("button", { name: "Reopen Preview pane" })).toBeVisible();
+});
+
+test("desktop endpoint content scrolls with explicit geometry", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1200, height: 720 });
   const separator = page.getByRole("separator", { name: "Resize editor and preview panes" });
   await expect(separator).toBeVisible();
@@ -82,9 +127,10 @@ test("desktop magnetizes live and endpoint content scrolls with explicit geometr
   await page.mouse.move(dividerBox.x + dividerBox.width / 2, dividerBox.y + 80);
   await page.mouse.down();
   await page.mouse.move(layoutBox.x + layoutBox.width * 0.27, dividerBox.y + 80);
-  await expect(separator).toHaveAttribute("aria-valuenow", "25");
+  await expect(separator).toHaveAttribute("aria-valuenow", "27");
   await expect(layout).toHaveClass(/pane-is-dragging/);
   await page.mouse.up();
+  await expect(separator).toHaveAttribute("aria-valuenow", "25");
   await expect(layout).not.toHaveClass(/pane-is-dragging/);
 
   const longMarkdown = Array.from({ length: 160 }, (_, index) => `## Section ${index}\n\nScrollable paragraph ${index}.`).join("\n\n");
