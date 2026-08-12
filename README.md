@@ -1,5 +1,7 @@
 # MdSheep
 
+> **Deprecated / moving:** this web repository is being superseded by [mdsheep-tauri-app](https://github.com/warunsinx/mdsheep-tauri-app), the native version I am preparing to support multiple devices and operating systems. Please follow the new repository for ongoing development. This hosted web version remains available temporarily during the transition.
+
 A small Markdown reader and editor I built for myself.
 
 ## Try it
