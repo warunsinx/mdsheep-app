@@ -4,10 +4,7 @@
 
 A small Markdown reader and editor I built for myself.
 
-## Try it
-
-- [md.0xwa.run](https://md.0xwa.run/)
-- [mdsheep-app.vercel.app](https://mdsheep-app.vercel.app/)
+## Go to: [mdsheep-tauri-app](https://github.com/warunsinx/mdsheep-tauri-app)
 
 ![MdSheep running on desktop and mobile](assets/github/mdsheep-dark-responsive-features.png)
 
